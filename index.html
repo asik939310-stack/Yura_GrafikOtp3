@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>График отпусков ЦТПСР — 2027</title>
+<style>
+  :root{
+    --ink:#1c2b2a;
+    --paper:#f3f1ea;
+    --panel:#ffffff;
+    --line:#d8d3c4;
+    --pine:#1f4d43;
+    --pine-dark:#153731;
+    --amber:#b8860b;
+    --danger:#a13d2f;
+    --danger-bg:#fbeae7;
+    --ok:#2f6b4f;
+    --ok-bg:#e9f3ec;
+    --muted:#6b6f6a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Georgia','Times New Roman',serif;
+    padding:32px 20px 60px;
+  }
+  .wrap{max-width:980px;margin:0 auto;}
+  header{
+    border-bottom:3px double var(--pine);
+    padding-bottom:18px;
+    margin-bottom:28px;
+  }
+  .eyebrow{
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--pine);
+    margin:0 0 6px;
+  }
+  h1{
+    margin:0 0 6px;
+    font-size:30px;
+    font-weight:700;
+    color:var(--pine-dark);
+  }
+  .sub{
+    font-family:Arial,Helvetica,sans-serif;
+    color:var(--muted);
+    font-size:13.5px;
+    margin:0;
+  }
+  section{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:22px 24px;
+    margin-bottom:22px;
+  }
+  h2{
+    font-size:17px;
+    margin:0 0 4px;
+    color:var(--pine-dark);
+  }
+  .hint{
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:12.5px;
+    color:var(--muted);
+    margin:0 0 16px;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:13.5px;
+  }
+  th,td{
+    border:1px solid var(--line);
+    padding:8px 10px;
+    text-align:left;
+  }
+  th{
+    background:#eef1ec;
+    color:var(--pine-dark);
+    font-weight:700;
+    font-size:11.5px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+  }
+  tr:nth-child(even) td{background:#fafaf6;}
+  td.num, th.num{text-align:center; width:40px;}
+  td.days, th.days{text-align:center; width:70px;}
+  td.actions-cell, th.actions-cell{text-align:center; width:96px;}
+  .row-edit-input{
+    width:100%;
+    padding:5px 6px;
+    border:1px solid #bfc4bd;
+    border-radius:3px;
+    font-size:13px;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#fdfdfb;
+  }
+  .icon-btn{
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:11.5px;
+    font-weight:600;
+    border:1px solid var(--pine);
+    background:#fff;
+    color:var(--pine);
+    border-radius:3px;
+    padding:5px 9px;
+    cursor:pointer;
+    margin:0 2px;
+  }
+  .icon-btn:hover{background:var(--pine); color:#fff;}
+  .icon-btn.save{border-color:var(--ok); color:var(--ok);}
+  .icon-btn.save:hover{background:var(--ok); color:#fff;}
+  .icon-btn.cancel{border-color:var(--muted); color:var(--muted);}
+  .icon-btn.cancel:hover{background:var(--muted); color:#fff;}
+  .form-grid{
+    display:grid;
+    grid-template-columns:1.3fr 1.3fr 1fr 1fr;
+    gap:14px;
+    font-family:Arial,Helvetica,sans-serif;
+  }
+  @media(max-width:720px){ .form-grid{grid-template-columns:1fr;} }
+  label{
+    display:block;
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--muted);
+    margin-bottom:5px;
+  }
+  input{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid #bfc4bd;
+    border-radius:3px;
+    font-size:14px;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#fdfdfb;
+  }
+  input:focus{outline:2px solid var(--pine); outline-offset:1px;}
+  .actions{
+    margin-top:18px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  button{
+    font-family:Arial,Helvetica,sans-serif;
+    background:var(--pine);
+    color:#fff;
+    border:none;
+    padding:11px 22px;
+    border-radius:3px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    letter-spacing:.02em;
+  }
+  button:hover{background:var(--pine-dark);}
+  button:disabled{background:#9aa39d;cursor:not-allowed;}
+  .msg{
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:13.5px;
+    padding:12px 14px;
+    border-radius:3px;
+    margin-top:14px;
+    display:none;
+    line-height:1.5;
+  }
+  .msg.show{display:block;}
+  .msg.danger{background:var(--danger-bg); color:var(--danger); border:1px solid #e3b6ac;}
+  .msg.ok{background:var(--ok-bg); color:var(--ok); border:1px solid #b7dcc4;}
+  .days-badge{
+    font-weight:700;
+    color:var(--pine-dark);
+  }
+  footer{
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:11.5px;
+    color:var(--muted);
+    text-align:center;
+    margin-top:8px;
+  }
+  .loading{
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:13px;
+    color:var(--muted);
+    padding:20px;
+    text-align:center;
+  }
+  .reset-link{
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:11.5px;
+    color:var(--muted);
+    text-decoration:underline;
+    cursor:pointer;
+    background:none;
+    border:none;
+    padding:0;
+    margin-left:auto;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">ЦТПСР · Кадровый учёт</p>
+    <h1>График отпусков на 2027 год</h1>
+    <p class="sub">Общий график всех сотрудников. При добавлении новой записи система проверяет пересечение дат с уже занятыми и не позволит выбрать те же дни.</p>
+  </header>
+
+  <section>
+    <h2>Занятые периоды</h2>
+    <p class="hint">Список формируется автоматически и обновляется у всех, кто открывает эту страницу. Нажмите «Изменить», чтобы скорректировать даты сотрудника — система не даст сохранить пересечение с другими.</p>
+    <div id="tableHolder"><div class="loading">Загрузка данных…</div></div>
+  </section>
+
+  <section>
+    <h2>Добавить сотрудника</h2>
+    <p class="hint">Заполните форму — если выбранные даты пересекаются с уже занятыми, система покажет предупреждение и не даст сохранить запись.</p>
+    <div class="form-grid">
+      <div>
+        <label for="fio">ФИО</label>
+        <input id="fio" type="text" placeholder="Иванов И.И.">
+      </div>
+      <div>
+        <label for="pos">Должность</label>
+        <input id="pos" type="text" placeholder="Специалист">
+      </div>
+      <div>
+        <label for="start">Дата начала</label>
+        <input id="start" type="date" min="2027-01-01" max="2027-12-31">
+      </div>
+      <div>
+        <label for="end">Дата окончания</label>
+        <input id="end" type="date" min="2027-01-01" max="2027-12-31">
+      </div>
+    </div>
+    <div class="actions">
+      <button id="addBtn">Добавить в график</button>
+      <span id="daysPreview" style="font-family:Arial,sans-serif;font-size:13px;color:var(--muted);"></span>
+      <button class="reset-link" id="resetBtn" title="Вернуть график к исходному списку из 18 сотрудников">Сбросить к исходному списку</button>
+    </div>
+    <div class="msg" id="msgBox"></div>
+  </section>
+
+  <footer>Данные хранятся в общем хранилище — видны всем, кто открывает эту страницу.</footer>
+</div>
+
+<script>
+const STORAGE_KEY = "ctpsr-vacation-2027";
+const SEED = [
+  ["Иванов И.И.","начальник отдела","2027-01-12","2027-02-08"],
+  ["Петрова А.С.","специалист","2027-02-15","2027-03-14"],
+  ["Сидоров В.П.","ведущий инженер","2027-03-01","2027-03-28"],
+  ["Кузнецова Е.Н.","экономист","2027-04-05","2027-05-02"],
+  ["Смирнов Д.А.","юрист","2027-04-10","2027-05-07"],
+  ["Морозова О.В.","бухгалтер","2027-05-03","2027-05-30"],
+  ["Волков С.М.","техник","2027-06-01","2027-06-28"],
+  ["Новикова М.А.","секретарь","2027-06-15","2027-07-12"],
+  ["Фёдоров А.Ю.","инженер","2027-07-01","2027-07-28"],
+  ["Соколова Т.И.","специалист по кадрам","2027-07-10","2027-08-06"],
+  ["Попов К.Р.","программист","2027-08-03","2027-08-30"],
+  ["На Ю.А.","начальник УТПОД","2027-08-17","2027-09-27"],
+  ["Лебедева Н.С.","аналитик","2027-08-20","2027-09-16"],
+  ["Козлов И.А.","механик","2027-09-01","2027-09-28"],
+  ["Григорьева Ю.П.","бухгалтер","2027-10-05","2027-11-01"],
+  ["Степанов В.В.","начальник участка","2027-11-01","2027-11-28"],
+  ["Никитина А.Д.","экономист","2027-11-10","2027-12-07"],
+  ["Захаров Р.М.","техник-программист","2027-12-01","2027-12-28"]
+];
+
+function seedRecords(){
+  return SEED.map(([fio,pos,start,end],i)=>({
+    id: "seed-" + i,
+    fio, pos, start, end, days: daysBetween(start,end)
+  }));
+}
+
+function makeId(){
+  return "rec-" + Date.now() + "-" + Math.floor(Math.random()*10000);
+}
+
+function daysBetween(start,end){
+  const s = new Date(start+"T00:00:00");
+  const e = new Date(end+"T00:00:00");
+  return Math.round((e-s)/86400000) + 1;
+}
+
+function fmt(d){
+  const [y,m,day] = d.split("-");
+  return `${day}.${m}.${y}`;
+}
+
+function overlaps(aStart,aEnd,bStart,bEnd){
+  return aStart <= bEnd && bStart <= aEnd;
+}
+
+async function loadRecords(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, true);
+    if(res && res.value){
+      return JSON.parse(res.value);
+    }
+  }catch(e){
+    // key not found yet
+  }
+  const seeded = seedRecords();
+  await window.storage.set(STORAGE_KEY, JSON.stringify(seeded), true);
+  return seeded;
+}
+
+async function saveRecords(records){
+  await window.storage.set(STORAGE_KEY, JSON.stringify(records), true);
+}
+
+let editingId = null;
+
+function renderTable(records){
+  const holder = document.getElementById("tableHolder");
+  const sorted = [...records].sort((a,b)=> a.start.localeCompare(b.start));
+  let html = `<table><thead><tr>
+    <th class="num">№</th><th>ФИО</th><th>Должность</th><th>Начало</th><th>Окончание</th><th class="days">Дней</th><th class="actions-cell">Действия</th>
+  </tr></thead><tbody>`;
+  sorted.forEach((r,i)=>{
+    if(r.id === editingId){
+      html += `<tr>
+        <td class="num">${i+1}</td>
+        <td>${escapeHtml(r.fio)}</td>
+        <td>${escapeHtml(r.pos)}</td>
+        <td><input class="row-edit-input" type="date" id="edit-start" value="${r.start}" min="2027-01-01" max="2027-12-31"></td>
+        <td><input class="row-edit-input" type="date" id="edit-end" value="${r.end}" min="2027-01-01" max="2027-12-31"></td>
+        <td class="days"><span class="days-badge" id="edit-days-badge">${r.days}</span></td>
+        <td class="actions-cell">
+          <button class="icon-btn save" data-save="${r.id}">Сохранить</button><br>
+          <button class="icon-btn cancel" data-cancel="1" style="margin-top:4px;">Отмена</button>
+        </td>
+      </tr>`;
+    } else {
+      html += `<tr>
+        <td class="num">${i+1}</td>
+        <td>${escapeHtml(r.fio)}</td>
+        <td>${escapeHtml(r.pos)}</td>
+        <td>${fmt(r.start)}</td>
+        <td>${fmt(r.end)}</td>
+        <td class="days"><span class="days-badge">${r.days}</span></td>
+        <td class="actions-cell"><button class="icon-btn" data-edit="${r.id}">Изменить</button></td>
+      </tr>`;
+    }
+  });
+  const total = sorted.reduce((s,r)=>s+r.days,0);
+  html += `<tr><td colspan="5" style="text-align:right;font-weight:700;">Итого дней:</td><td class="days" style="font-weight:700;">${total}</td><td></td></tr>`;
+  html += `</tbody></table>`;
+  holder.innerHTML = html;
+
+  holder.querySelectorAll("[data-edit]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      editingId = btn.getAttribute("data-edit");
+      renderTable(currentRecords);
+    });
+  });
+  holder.querySelectorAll("[data-cancel]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      editingId = null;
+      renderTable(currentRecords);
+    });
+  });
+  holder.querySelectorAll("[data-save]").forEach(btn=>{
+    btn.addEventListener("click", async ()=>{
+      const id = btn.getAttribute("data-save");
+      const newStart = document.getElementById("edit-start").value;
+      const newEnd = document.getElementById("edit-end").value;
+      if(!newStart || !newEnd || newEnd < newStart){
+        showMsg("Проверьте даты: окончание не может быть раньше начала.", "danger");
+        return;
+      }
+      currentRecords = await loadRecords();
+      const conflicts = currentRecords.filter(r => r.id !== id && overlaps(newStart,newEnd,r.start,r.end));
+      if(conflicts.length > 0){
+        const list = conflicts.map(c => `${c.fio} (${fmt(c.start)}–${fmt(c.end)})`).join("; ");
+        showMsg(`Новые даты пересекаются с: ${list}. Выберите другой период.`, "danger");
+        return;
+      }
+      const rec = currentRecords.find(r => r.id === id);
+      rec.start = newStart;
+      rec.end = newEnd;
+      rec.days = daysBetween(newStart,newEnd);
+      await saveRecords(currentRecords);
+      editingId = null;
+      renderTable(currentRecords);
+      showMsg(`Даты для ${rec.fio} обновлены: ${fmt(newStart)}–${fmt(newEnd)} (${rec.days} дн.).`, "ok");
+    });
+  });
+
+  const dayInputs = holder.querySelectorAll("#edit-start, #edit-end");
+  if(dayInputs.length === 2){
+    const update = ()=>{
+      const s = document.getElementById("edit-start").value;
+      const e = document.getElementById("edit-end").value;
+      const badge = document.getElementById("edit-days-badge");
+      if(s && e && e >= s){ badge.textContent = daysBetween(s,e); }
+    };
+    dayInputs.forEach(inp => inp.addEventListener("change", update));
+  }
+}
+
+function escapeHtml(str){
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function showMsg(text, type){
+  const box = document.getElementById("msgBox");
+  box.textContent = text;
+  box.className = "msg show " + type;
+}
+
+function hideMsg(){
+  const box = document.getElementById("msgBox");
+  box.className = "msg";
+}
+
+let currentRecords = [];
+
+async function init(){
+  currentRecords = await loadRecords();
+  renderTable(currentRecords);
+
+  document.getElementById("start").addEventListener("change", updatePreview);
+  document.getElementById("end").addEventListener("change", updatePreview);
+
+  document.getElementById("addBtn").addEventListener("click", async ()=>{
+    hideMsg();
+    const fio = document.getElementById("fio").value.trim();
+    const pos = document.getElementById("pos").value.trim();
+    const start = document.getElementById("start").value;
+    const end = document.getElementById("end").value;
+
+    if(!fio || !pos || !start || !end){
+      showMsg("Заполните все поля: ФИО, должность и обе даты.", "danger");
+      return;
+    }
+    if(end < start){
+      showMsg("Дата окончания раньше даты начала — проверьте период.", "danger");
+      return;
+    }
+
+    // re-fetch latest shared data to avoid stale conflicts if others added records
+    currentRecords = await loadRecords();
+
+    const conflicts = currentRecords.filter(r => overlaps(start,end,r.start,r.end));
+    if(conflicts.length > 0){
+      const list = conflicts.map(c => `${c.fio} (${fmt(c.start)}–${fmt(c.end)})`).join("; ");
+      showMsg(`Эти даты уже заняты: ${list}. Выберите другой период, не пересекающийся с указанными.`, "danger");
+      return;
+    }
+
+    const newRecord = { id: makeId(), fio, pos, start, end, days: daysBetween(start,end) };
+    currentRecords.push(newRecord);
+    await saveRecords(currentRecords);
+    renderTable(currentRecords);
+    showMsg(`Добавлено: ${fio}, ${fmt(start)}–${fmt(end)} (${newRecord.days} дн.). Пересечений с другими сотрудниками нет.`, "ok");
+
+    document.getElementById("fio").value = "";
+    document.getElementById("pos").value = "";
+    document.getElementById("start").value = "";
+    document.getElementById("end").value = "";
+    document.getElementById("daysPreview").textContent = "";
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", async ()=>{
+    if(!confirm("Вернуть график к исходному списку из 18 сотрудников? Все добавленные записи будут удалены.")) return;
+    currentRecords = seedRecords();
+    await saveRecords(currentRecords);
+    renderTable(currentRecords);
+    hideMsg();
+  });
+}
+
+function updatePreview(){
+  const start = document.getElementById("start").value;
+  const end = document.getElementById("end").value;
+  const el = document.getElementById("daysPreview");
+  if(start && end && end >= start){
+    el.textContent = `Продолжительность: ${daysBetween(start,end)} дн.`;
+  } else {
+    el.textContent = "";
+  }
+}
+
+init();
+</script>
+</body>
+</html>
